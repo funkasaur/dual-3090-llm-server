@@ -7,7 +7,7 @@
 
 services:
   llama-swap:
-    image: ghcr.io/mostlygeek/llama-swap:unified-cuda-275   # release v275 (same image as unified-cuda-2026-11-19)
+    image: ghcr.io/mostlygeek/llama-swap:unified-cuda-271   # release v271, the build this server runs (digest checked 2026-12-23)
     container_name: llama-swap-unified
 
     # Two physical cores (1-2) with their SMT siblings (17-18 on a 5950X,
