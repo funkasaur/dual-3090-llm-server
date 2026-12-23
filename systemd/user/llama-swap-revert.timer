@@ -1,0 +1,9 @@
+[Unit]
+Description=Check llama-swap for idle switch-back every minute
+
+[Timer]
+OnCalendar=*-*-* *:*:30
+AccuracySec=5s
+
+[Install]
+WantedBy=timers.target

@@ -394,6 +394,264 @@
     "missingSeriesEvalsToResolve": 1
   },
   {
+    "uid": "llama-swap-off-main-model",
+    "orgID": 1,
+    "folderUID": "alerting-w8d22g28kis",
+    "ruleGroup": "RTX_3090_GPU_Alerts",
+    "title": "LlamaSwapOffMainModel",
+    "condition": "threshold",
+    "data": [
+      {
+        "refId": "query",
+        "queryType": "prometheus",
+        "relativeTimeRange": {
+          "from": 600,
+          "to": 0
+        },
+        "datasourceUid": "efnh5gcimbv28f",
+        "model": {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "efnh5gcimbv28f"
+          },
+          "expr": "(llama_swap_revert_main_loaded == 0) and on(job, instance) (llama_swap_revert_router_up == 1) and on(job, instance) ((time() - llama_swap_revert_last_run_timestamp_seconds) < 300) and on() ((time() - max(llamaswap_last_request_timestamp_seconds and on(job, instance) (up{job=\"llama-swap-activity\"} == 1))) > 900)",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "range": false,
+          "refId": "query"
+        }
+      },
+      {
+        "refId": "prometheus_math",
+        "queryType": "math",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "IsPrunable": false,
+            "access": "",
+            "apiVersion": "",
+            "basicAuth": false,
+            "basicAuthUser": "",
+            "created": "0001-01-01T00:00:00Z",
+            "database": "",
+            "id": -100,
+            "isDefault": false,
+            "jsonData": {},
+            "name": "__expr__",
+            "readOnly": false,
+            "secureJsonData": {},
+            "type": "__expr__",
+            "uid": "__expr__",
+            "updated": "0001-01-01T00:00:00Z",
+            "url": "",
+            "user": "",
+            "withCredentials": false
+          },
+          "expression": "is_number($query) || is_nan($query) || is_inf($query)",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "prometheus_math",
+          "type": "math"
+        }
+      },
+      {
+        "refId": "threshold",
+        "queryType": "threshold",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0
+                ],
+                "type": "gt"
+              }
+            }
+          ],
+          "datasource": {
+            "IsPrunable": false,
+            "access": "",
+            "apiVersion": "",
+            "basicAuth": false,
+            "basicAuthUser": "",
+            "created": "0001-01-01T00:00:00Z",
+            "database": "",
+            "id": -100,
+            "isDefault": false,
+            "jsonData": {},
+            "name": "__expr__",
+            "readOnly": false,
+            "secureJsonData": {},
+            "type": "__expr__",
+            "uid": "__expr__",
+            "updated": "0001-01-01T00:00:00Z",
+            "url": "",
+            "user": "",
+            "withCredentials": false
+          },
+          "expression": "prometheus_math",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "threshold",
+          "type": "threshold"
+        }
+      }
+    ],
+    "noDataState": "OK",
+    "execErrState": "OK",
+    "for": "10m",
+    "keep_firing_for": "0s",
+    "annotations": {
+      "description": "The main model has been unavailable for 10 minutes and the activity exporter shows no request in the last 15 minutes. Check alternate model TTLs and journalctl --user -u llama-swap-revert.service.",
+      "summary": "Main model unavailable on an idle llama-swap router"
+    },
+    "labels": {
+      "severity": "warning"
+    },
+    "isPaused": false,
+    "record": null,
+    "missingSeriesEvalsToResolve": 1
+  },
+  {
+    "uid": "llama-swap-revert-failing",
+    "orgID": 1,
+    "folderUID": "alerting-w8d22g28kis",
+    "ruleGroup": "RTX_3090_GPU_Alerts",
+    "title": "LlamaSwapRevertFailing",
+    "condition": "threshold",
+    "data": [
+      {
+        "refId": "query",
+        "queryType": "prometheus",
+        "relativeTimeRange": {
+          "from": 600,
+          "to": 0
+        },
+        "datasourceUid": "efnh5gcimbv28f",
+        "model": {
+          "datasource": {
+            "type": "prometheus",
+            "uid": "efnh5gcimbv28f"
+          },
+          "expr": "((time() - llama_swap_revert_last_failure_timestamp_seconds) < 900) or ((time() - llama_swap_revert_last_run_timestamp_seconds) > 300)",
+          "instant": true,
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "range": false,
+          "refId": "query"
+        }
+      },
+      {
+        "refId": "prometheus_math",
+        "queryType": "math",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "datasource": {
+            "IsPrunable": false,
+            "access": "",
+            "apiVersion": "",
+            "basicAuth": false,
+            "basicAuthUser": "",
+            "created": "0001-01-01T00:00:00Z",
+            "database": "",
+            "id": -100,
+            "isDefault": false,
+            "jsonData": {},
+            "name": "__expr__",
+            "readOnly": false,
+            "secureJsonData": {},
+            "type": "__expr__",
+            "uid": "__expr__",
+            "updated": "0001-01-01T00:00:00Z",
+            "url": "",
+            "user": "",
+            "withCredentials": false
+          },
+          "expression": "is_number($query) || is_nan($query) || is_inf($query)",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "prometheus_math",
+          "type": "math"
+        }
+      },
+      {
+        "refId": "threshold",
+        "queryType": "threshold",
+        "relativeTimeRange": {
+          "from": 0,
+          "to": 0
+        },
+        "datasourceUid": "__expr__",
+        "model": {
+          "conditions": [
+            {
+              "evaluator": {
+                "params": [
+                  0
+                ],
+                "type": "gt"
+              }
+            }
+          ],
+          "datasource": {
+            "IsPrunable": false,
+            "access": "",
+            "apiVersion": "",
+            "basicAuth": false,
+            "basicAuthUser": "",
+            "created": "0001-01-01T00:00:00Z",
+            "database": "",
+            "id": -100,
+            "isDefault": false,
+            "jsonData": {},
+            "name": "__expr__",
+            "readOnly": false,
+            "secureJsonData": {},
+            "type": "__expr__",
+            "uid": "__expr__",
+            "updated": "0001-01-01T00:00:00Z",
+            "url": "",
+            "user": "",
+            "withCredentials": false
+          },
+          "expression": "prometheus_math",
+          "intervalMs": 1000,
+          "maxDataPoints": 43200,
+          "refId": "threshold",
+          "type": "threshold"
+        }
+      }
+    ],
+    "noDataState": "OK",
+    "execErrState": "OK",
+    "for": "2m",
+    "keep_firing_for": "0s",
+    "annotations": {
+      "description": "The timer recorded a failed reload in the last 15 minutes or has not reported for 5 minutes. Check systemctl --user status llama-swap-revert.timer and journalctl --user -u llama-swap-revert.service.",
+      "summary": "Idle switch-back load failed or timer stopped reporting"
+    },
+    "labels": {
+      "severity": "warning"
+    },
+    "isPaused": false,
+    "record": null,
+    "missingSeriesEvalsToResolve": 1
+  },
+  {
     "uid": "bdc188e0-9ea9-5c77-9918-05c289a7da6d",
     "orgID": 1,
     "folderUID": "alerting-w8d22g28kis",

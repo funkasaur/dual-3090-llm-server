@@ -4,7 +4,7 @@ These run on the host, not in a container. Install with:
 
 ```bash
 sudo install -m 0755 scripts/*.sh scripts/*.py scripts/gpu-watch /usr/local/bin/
-sudo install -m 0644 systemd/*    /etc/systemd/system/
+sudo install -m 0644 systemd/*.service systemd/*.timer /etc/systemd/system/
 sudo systemctl daemon-reload
 ```
 
@@ -14,6 +14,7 @@ sudo systemctl daemon-reload
 | `set-gpu-power.sh` | `nvidia-power-limit.service` | Persistence mode + per-GPU power cap |
 | `backup.sh` | `borg-backup.service` + `.timer` | Nightly Borg archive with Postgres/Qdrant pre-hooks |
 | `llm-watchdog.sh` | `llm-watchdog.service` + `.timer` | Every 60 s: probe the loaded LLM's `/tokenize`; unload it after two wrong answers (silent-wedge guard, see [inference.md](../docs/inference.md#the-watchdog)) |
+| `llama-swap-revert.py` | User service and timer | Every minute: load the main model if the router is empty. See [user timer setup](../docs/inference.md#idle-switch-back). |
 | `gpu-vram-temps.sh` | `gpu-vram-temps.service` + `.timer` | Every 2 s: VRAM / junction / core temperature via `gputemps` into node-exporter's textfile collector |
 | `gpu-fan-curve.py` | `gpu-fan-curve.service` (root) | Fan speed from VRAM / junction / core / power, every 2 s; fans back to the driver on stop (see [monitoring.md](../docs/monitoring.md)). `.py`, so install it by name |
 | `gpu-watch` | — (user) | Live GPU temperature / fan / power table, no sudo |
@@ -24,7 +25,7 @@ The installed scripts are idempotent and safe to re-run.
 
 ## Before enabling
 
-Every script has tunables at the top, overridable from the environment or the
+The host tuning scripts have settings overridable from the environment or the
 unit file. **The defaults assume a 16-core dual-CCD Ryzen** — read
 [`../docs/cpu-topology.md`](../docs/cpu-topology.md) and derive your own core
 numbers before enabling anything.

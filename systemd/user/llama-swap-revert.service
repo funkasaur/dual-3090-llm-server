@@ -1,0 +1,8 @@
+[Unit]
+Description=Load the main model when llama-swap is empty
+
+[Service]
+Type=oneshot
+EnvironmentFile=%E/llama-swap-revert.env
+ExecStart=/usr/bin/python3 %h/.local/bin/llama-swap-revert.py
+TimeoutStartSec=360

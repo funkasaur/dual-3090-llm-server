@@ -261,6 +261,56 @@ actually work in; leave short TTLs on utility models. llamAmpere loads the 27B
 Q8 in ~7 s from page cache; ik_llama took ~60 s with the load-time `-mtprot`
 re-quantisation.
 
+### Idle switch-back
+
+For automatic switch-back on a single llama-swap router, give your main model
+`ttl: 0` and each alternate model a positive TTL, for example `ttl: 600` for
+10 minutes of inactivity. The user timer checks `/running` every minute. When
+the list is empty, it requests the main model's `/health` through llama-swap,
+which loads it. If the router reports any running or starting model, the
+timer leaves it alone and waits for a later check. On the pinned llama-swap
+v271, the scheduler also waits for in-flight inference to finish before
+evicting a model if a request races the timer.
+
+From the repository root, install the script and user units:
+
+```bash
+config_dir="${XDG_CONFIG_HOME:-$HOME/.config}"
+install -Dm0755 scripts/llama-swap-revert.py "$HOME/.local/bin/llama-swap-revert.py"
+install -Dm0644 systemd/user/llama-swap-revert.service "$config_dir/systemd/user/llama-swap-revert.service"
+install -Dm0644 systemd/user/llama-swap-revert.timer "$config_dir/systemd/user/llama-swap-revert.timer"
+```
+
+Create `llama-swap-revert.env` in that configuration directory. Set all three
+values for your installation. The following values are examples:
+
+```ini
+MAIN_MODEL=main-model
+SWAP=http://192.0.2.26:3060
+OUT=/var/lib/node_exporter/textfile_collector/llama_swap_revert.prom
+```
+
+`MAIN_MODEL` is the model key in llama-swap's configuration. Set `SWAP` to the
+router URL reachable by this user and `OUT` to a dedicated `.prom` file. The
+user must be able to write to its parent directory, and node-exporter's
+textfile collector must read that directory. The script stores its counters
+under `$XDG_STATE_HOME` (default `~/.local/state`).
+
+```bash
+systemctl --user daemon-reload
+systemctl --user enable --now llama-swap-revert.timer
+```
+
+Use `loginctl enable-linger "$USER"` if the timer should run while you are logged
+out. Inspect runs with `journalctl --user -u llama-swap-revert.service`.
+
+In the example monitoring stack, `LlamaSwapOffMainModel` combines the timer's
+textfile metrics with the activity exporter's latest request timestamp.
+It warns when the main model stays unavailable on a reachable router for
+10 minutes and the exporter shows no request in the last 15 minutes.
+`LlamaSwapRevertFailing` warns about a recent load failure or a stale timer
+report. Both rules are in [the Grafana export](../grafana/alert-rules.json).
+
 ## The watchdog
 
 A silently wedged server returns HTTP 200 with wrong answers, which no health
