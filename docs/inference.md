@@ -281,8 +281,8 @@ install -Dm0644 systemd/user/llama-swap-revert.service "$config_dir/systemd/user
 install -Dm0644 systemd/user/llama-swap-revert.timer "$config_dir/systemd/user/llama-swap-revert.timer"
 ```
 
-Create `llama-swap-revert.env` in that configuration directory. Set all three
-values for your installation. The following values are examples:
+Create `$config_dir/llama-swap-revert.env` (by default
+`~/.config/llama-swap-revert.env`). Set all three values for your installation. The following values are examples:
 
 ```ini
 MAIN_MODEL=main-model
@@ -296,18 +296,39 @@ user must be able to write to its parent directory, and node-exporter's
 textfile collector must read that directory. The script stores its counters
 under `$XDG_STATE_HOME` (default `~/.local/state`).
 
+The root scripts in this repository also write to that directory, so it is
+normally owned by root. Give your user write access with an ACL (`setfacl` is in
+the `acl` package). The sticky bit keeps your user from deleting root's files:
+
+```bash
+sudo install -d -m 1775 /var/lib/node_exporter/textfile_collector
+sudo setfacl -m u:"$USER":rwx /var/lib/node_exporter/textfile_collector
+```
+
 ```bash
 systemctl --user daemon-reload
 systemctl --user enable --now llama-swap-revert.timer
+loginctl enable-linger "$USER"   # start after a reboot without a login
 ```
 
-Use `loginctl enable-linger "$USER"` if the timer should run while you are logged
-out. Inspect runs with `journalctl --user -u llama-swap-revert.service`.
+Check the first run. `LlamaSwapRevertFailing` stays quiet if the metrics file has
+never existed, so a setup mistake here would not raise an alert:
+
+```bash
+systemctl --user start llama-swap-revert.service
+journalctl --user -u llama-swap-revert.service -n 20
+cat /var/lib/node_exporter/textfile_collector/llama_swap_revert.prom
+```
+
+Then query `llama_swap_revert_main_loaded` in Prometheus to confirm that
+node-exporter reads the file.
 
 In the example monitoring stack, `LlamaSwapOffMainModel` combines the timer's
 textfile metrics with the activity exporter's latest request timestamp.
 It warns when the main model stays unavailable on a reachable router for
-10 minutes and the exporter shows no request in the last 15 minutes.
+10 minutes and the exporter shows no request in the last 15 minutes. The exporter
+keeps the last timestamp it recorded, so if its own polling of llama-swap fails,
+the rule can warn while an alternate model is in use.
 `LlamaSwapRevertFailing` warns about a recent load failure or a stale timer
 report. Both rules are in [the Grafana export](../grafana/alert-rules.json).
 

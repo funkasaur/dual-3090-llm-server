@@ -223,7 +223,7 @@ always-on machine scrapes the same targets and takes over alerting when this one
 
 **Grafana owns alerting on this build.** The live rules (164 at a 2026-11-15 audit: GPU, CCD, UPS, inference,
 watchdog, backups, agents, home power, network) live in Grafana's database and
-deliver to Telegram. [`grafana/alert-rules.json`](../grafana/alert-rules.json) is a 36-rule public subset (exported 2026-10-26; the table in [`grafana/README.md`](../grafana/README.md) also lists a few added since):
+deliver to Telegram. [`grafana/alert-rules.json`](../grafana/alert-rules.json) is a 38-rule public subset (exported 2026-10-26, two switch-back rules added 2026-12-23; the table in [`grafana/README.md`](../grafana/README.md) also lists a few added since):
 GPU, CPU, UPS, inference, watchdog, home power, disks and NVMe; the rest watch machines and services that
 are not part of this repo.
 Prometheus loads **no** rules: the `rule_files:` stanza and the `gpu-alert.yaml` mount are commented out
