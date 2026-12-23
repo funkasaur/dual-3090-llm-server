@@ -5,7 +5,9 @@
 
 services:
   webui-postgres:
-    image: postgres:16.16-alpine
+    # Coming from Postgres 16: a new major version can't start on the old data files. Dump the databases (pg_dumpall),
+    # start 19 on a NEW, empty directory, restore, compare row counts, and keep the old directory as the rollback.
+    image: postgres:19.0-alpine
     container_name: webui-postgres
     cpuset: "8-15,24-31"        # CCD1
     restart: unless-stopped
@@ -17,7 +19,7 @@ services:
     networks:
       - ai-net
     volumes:
-      - ./postgres-data:/var/lib/postgresql/data
+      - ./postgres-data19:/var/lib/postgresql   # image layout since Postgres 18: the data lands in 19/docker
       - /etc/timezone:/etc/timezone:ro
       - /etc/localtime:/etc/localtime:ro
     healthcheck:
@@ -27,7 +29,7 @@ services:
       retries: 5
 
   open-webui:
-    image: ghcr.io/open-webui/open-webui:v0.13.4
+    image: ghcr.io/open-webui/open-webui:v0.13.5
     container_name: open-webui
     cpuset: "5-6,21-22"         # CCD0, web/ingress zone
     depends_on:

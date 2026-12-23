@@ -139,7 +139,26 @@ def synth(url, speaker, tempo, temperature, timeout, text, clone=False):
         raw = ["-t", "raw", "-r", str(RATE), "-e", "signed", "-b", "16", "-c", "1"]
         pcm = subprocess.run(["sox", *raw, "-", *raw, "-", "tempo", "-s", str(tempo)], input=pcm,
                              capture_output=True, check=True, timeout=timeout).stdout
-    return pcm
+    return louder(pcm, timeout)
+
+
+# The cloned voice is too quiet for a small satellite speaker. Compress, add 18 dB, then limit peaks to -1 dBFS: the
+# reference clip goes from -20.0 to -12.6 LUFS (measured 2026-12-23). Any ffmpeg failure keeps the original audio.
+LOUDER_AF = ("acompressor=threshold=0.05:ratio=3:attack=5:release=100,volume=18dB,"
+             "alimiter=limit=0.89:attack=2:release=50:level=disabled")
+
+
+def louder(pcm, timeout):
+    if not pcm:
+        return pcm
+    fmt = ["-f", "s16le", "-ar", str(RATE), "-ac", "1"]
+    try:
+        out = subprocess.run(["ffmpeg", "-hide_banner", "-loglevel", "error", *fmt, "-i", "pipe:0", "-af", LOUDER_AF,
+                              *fmt, "pipe:1"], input=pcm, capture_output=True, check=True, timeout=timeout).stdout
+        return out or pcm
+    except Exception as e:
+        log.warning("louder failed, original audio: %s", e)
+        return pcm
 
 
 class Handler(AsyncEventHandler):

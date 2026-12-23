@@ -41,5 +41,6 @@ as a user unit and start it before `docker compose up -d`. Without it the bridge
 reference clip in `qwen3-tts/voice/` is synthetic, made once by the Qwen3-TTS 1.7B VoiceDesign model from the text in
 `steady-instruct.txt` (seed 15). The bridge registers the clip at startup and again after a server restart (the server
 keeps cloned voices in memory only). It plays back at 1.1x through sox, temperature 0.7, and spells out four-digit
-numbers as pairs, which the model otherwise misreads. The stock CustomVoice speakers drifted in pitch, loudness and
-accent between replies; the clone didn't.
+numbers as pairs, which the model otherwise misreads. An ffmpeg compressor and limiter then raise the loudness for small
+satellite speakers. The stock CustomVoice speakers drifted in pitch, loudness and accent between replies; the clone
+didn't.

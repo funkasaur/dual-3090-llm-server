@@ -22,7 +22,7 @@ services:
 
   # 2. The Dashboard (Visualization)
   grafana:
-    image: grafana/grafana:13.3.1   # pinned 2026-11-15 (was latest = 13.3.0; 13.3.1 fixes 6 CVEs)
+    image: grafana/grafana:13.3.2
     container_name: grafana
     cpuset: "8-15,24-31" # Strictly on CCD1
     restart: unless-stopped
@@ -43,7 +43,7 @@ services:
 
   # 3. System Metrics (RAM, CPU, Disk)
   node-exporter:
-    image: prom/node-exporter:v1.12.1   # pinned 2026-11-15 (was latest = same version)
+    image: prom/node-exporter:v1.13.1
     container_name: node-exporter
     cpuset: "8-15,24-31" # Strictly on CCD1
     restart: unless-stopped
@@ -171,7 +171,7 @@ services:
 
   # 9. Per-container CPU/RAM/network for Prometheus (2026-10-30). No host port: the cAdvisor UI has no auth.
   cadvisor:
-    image: ghcr.io/google/cadvisor:v0.60.6
+    image: ghcr.io/google/cadvisor:v0.61.1
     container_name: cadvisor
     cpuset: "8-15,24-31" # Strictly on CCD1
     restart: unless-stopped

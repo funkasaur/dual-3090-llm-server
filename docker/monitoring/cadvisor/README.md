@@ -1,6 +1,6 @@
 # cAdvisor: per-container metrics (2026-10-30)
 
-- Service `cadvisor` in [`../docker-compose.yaml`](../docker-compose.yaml): `ghcr.io/google/cadvisor:v0.60.6`, no host
+- Service `cadvisor` in [`../docker-compose.yaml`](../docker-compose.yaml): `ghcr.io/google/cadvisor:v0.61.1`, no host
   port (cAdvisor's UI has no auth; Prometheus reads it over `ai-net`), cpuset 8-15,24-31, 256m (uses ~25 MiB).
   Most metric groups are disabled (`--disable_metrics=...`); CPU, memory and network per container are what's left.
 - **Version note:** gcr.io/cadvisor stops at v0.52.x and cannot read Docker 29's containerd image store (driver "overlayfs"):

@@ -3,7 +3,7 @@
 services:
   tika:
     # Pinned 2026-10-05: latest-full went 3 -> 4 silently on 2026-09-03 and broke Open WebUI uploads.
-    image: apache/tika:4.0.0-full@sha256:80072bb73dd320a9de9709beb0b16d14dd6d2680376f8d31e498f55b633ba593
+    image: apache/tika:4.2.0-full@sha256:4774eaac44f86cdf648ae7b5a367016eaf6f9052adec31e5cff07cff1a0c6e24
     container_name: tika
     cpuset: "8-15,24-31"        # CCD1
     restart: unless-stopped

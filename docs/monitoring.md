@@ -298,8 +298,9 @@ you expose it, put Cloudflare Access in front.
 
 Use the newest stable release tag from the project's own registry for image updates.
 Most monitoring images and cloudflared received exact tags on 2026-11-15; the SNMP exporter, Wyoming, Open WebUI,
-Postgres and llama-swap followed on 2026-11-21. Only the retired `docker/infinity` rollback file still uses `:latest`. What worked on 2026-10-29 (grafana 13.0.1 → 13.3.0, prometheus 3.12.0 → 3.15.1, node-exporter
-1.11.1 → 1.12.1, plus open-webui and cloudflared) and again for the 11-15 pins:
+Postgres and llama-swap followed on 2026-11-21. The pins were compared with the running containers again on 2026-12-23.
+Only the retired `docker/infinity` rollback file still uses `:latest`. What worked on 2026-10-29 (grafana 13.0.1 →
+13.3.0, prometheus 3.12.0 → 3.15.1, node-exporter 1.11.1 → 1.12.1, plus open-webui and cloudflared) and again for the 11-15 pins:
 
 1. Tag the running image for rollback: `docker tag $(docker inspect -f '{{.Image}}' <c>) <repo>:pre-update-<date>`.
 2. Back up: compose file, `docker logs <c>` into `backups/logs/`, data volumes as a tar in a throwaway
