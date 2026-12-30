@@ -90,7 +90,7 @@ dual-3090-llm-server/
 |---|---|
 | CPU | AMD Ryzen 9 5950X — 16C/32T, two CCDs, 32MB L3 per CCD |
 | GPUs | 2x ASUS ROG Strix RTX 3090, NVLink bridged (4 links, ~14 GB/s each) |
-| Memory | 64GB DDR4-3600 (G.SKILL Trident Z) |
+| Memory | 128GB DDR4-3200 (Corsair, 4x32GB) |
 | Motherboard | MSI MEG X570 GODLIKE |
 | Cooling | Arctic Liquid Freezer III Pro 420 (pump head mounted upside down so it clears the top GPU in PCIe 1), an extra fan blowing across both GPUs. GPU thermal putty + PTM not done yet; the bottom card's fans need replacing |
 | PSU | Corsair HX1500i (ATX 3.1) |

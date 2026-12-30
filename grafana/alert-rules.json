@@ -3435,7 +3435,7 @@
     "annotations": {
       "__dashboardUid__": "rYdddlPWk",
       "__panelId__": "16",
-      "description": "Host RAM above 85% of 64GB for 5 minutes. Model weights live in VRAM, so sustained host pressure usually means the RAG stack on CCD1 - Qdrant, Postgres, Tika - rather than inference.",
+      "description": "Host RAM above 85% of 128GB for 5 minutes. Model weights live in VRAM, so sustained host pressure usually means the RAG stack on CCD1 - Qdrant, Postgres, Tika - rather than inference.",
       "summary": "HostMemoryHigh"
     },
     "labels": {
